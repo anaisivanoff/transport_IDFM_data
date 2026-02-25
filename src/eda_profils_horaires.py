@@ -4,7 +4,9 @@ import matplotlib.pyplot as plt
 
 plt.style.use("seaborn-v0_8")
 
-path = "data/validation-reseau-surface-profils-horaires-par-jour-type-1er-trimestre.csv"
+path = "data/validation-reseau-surface-profils-horaires-par-jour-type-1er-trimestre (1).csv"
+print("Chemin utilisé :", path)
+
 df = pd.read_csv(path, sep=";", encoding="utf-8")
 
 print("Aperçu des premières lignes :")
@@ -17,20 +19,26 @@ print(df.columns)
 colonnes = list(df.columns)
 print("\nColonnes avant renommage :", colonnes)
 
-if len(colonnes) >= 7:
+if len(colonnes) >= 8:
     df = df.rename(columns={
-        colonnes[0]: "code_reseau",
-        colonnes[1]: "code_ligne",
-        colonnes[2]: "code_arret",
-        colonnes[3]: "libelle_ligne",
-        colonnes[4]: "cat_jour",
-        colonnes[5]: "tranche_horaire",
-        colonnes[6]: "pourcentage_validations",
+        "CODE_STIF_TRNS": "code_reseau",
+        "CODE_STIF_RES": "code_res",
+        "CODE_STIF_LIGNE": "code_ligne",
+        "LIBELLE_LIGNE": "libelle_ligne",
+        "ID_GROUPOFLIGNE": "id_groupe_ligne",
+        "CAT_JOUR": "cat_jour",
+        "TRNC_HORR_60": "tranche_horaire",
+        "Pourcentage_validations": "pourcentage_validations",
     })
 
 print("\nColonnes après renommage :")
 print(df.columns)
 print(df.head())
+
+df["pourcentage_validations"] = pd.to_numeric(
+    df["pourcentage_validations"],
+    errors="coerce"
+)
 
 print("\nValeurs manquantes :")
 print(df.isna().sum())
