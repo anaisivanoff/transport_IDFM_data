@@ -5,6 +5,21 @@ Chaque ligne = une combinaison :
 
 - ligne de transport
 - type de jour (CAT_JOUR : JOHV, JOVS, SAHV, SAVS…)
+
+OHV : Jour Ouvré Hors Vacances Scolaires
+→ Lundi à vendredi, hors vacances scolaires.
+
+JOVS : Jour Ouvré en Vacances Scolaires
+→ Lundi à vendredi, pendant les vacances scolaires.
+
+SAHV : Samedi Hors Vacances Scolaires
+→ Samedi en période normale.
+
+SAVS : Samedi en Vacances Scolaires
+→ Samedi en période de vacances.
+
+DIJFP : Dimanche, Jour Férié et Ponts
+→ Dimanches, jours fériés et jours de pont.
 - tranche horaire (TRNC_HORR_60 : 6H-7H, 7H-8H, …)
 - Pourcentage_validations
 
