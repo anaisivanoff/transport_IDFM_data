@@ -3,11 +3,11 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 
 plt.style.use("seaborn-v0_8")
+
 path = "data/validation-reseau-surface-profils-horaires-par-jour-type-1er-trimestre (1).csv"
 print("Chemin utilisé :", path)
 
 df = pd.read_csv(path, sep=";", encoding="utf-8")
-
 colonnes = list(df.columns)
 
 if len(colonnes) >= 8:
@@ -27,14 +27,32 @@ df["pourcentage_validations"] = pd.to_numeric(
     errors="coerce"
 )
 
+print("Aperçu des premières lignes :")
+print(df.head())
+print("\nInfos générales :")
+print(df.info())
+print("\nNoms de colonnes :")
+print(df.columns)
+
+print("\nValeurs manquantes :")
+print(df.isna().sum())
+
+print("\nStatistiques sur le pourcentage de validations :")
+print(df["pourcentage_validations"].describe())
+
+print("\nExemples de valeurs uniques :")
+print("cat_jour :", df["cat_jour"].unique()[:10])
+print("libelle_ligne :", df["libelle_ligne"].unique()[:10])
+
+# Mise en ordre des tranches horaires de 00h à 23h
+# On extrait l'heure de début de la tranche (ex: "7H-8H" -> 7) pour trier correctement
+df["heure_debut"] = df["tranche_horaire"].str.extract(r"^(\d+)H").astype(int)
+
 ligne = df["libelle_ligne"].unique()[0]
 jour_type = df["cat_jour"].unique()[0]
 
 df_ligne = df[(df["libelle_ligne"] == ligne) & (df["cat_jour"] == jour_type)]
-df_ligne = df_ligne.sort_values("tranche_horaire")
-
-total_ligne_jour = df_ligne["pourcentage_validations"].sum()
-print("Somme des pourcentages pour la ligne et le jour-type sélectionnés :", total_ligne_jour)
+df_ligne = df_ligne.sort_values("heure_debut")
 
 plt.figure(figsize=(10, 4))
 sns.lineplot(
@@ -44,12 +62,85 @@ sns.lineplot(
     marker="o"
 )
 plt.xticks(rotation=45)
-plt.ylabel("Part des validations de la journée (%)")
+plt.ylabel("Validations journalières (%)")
 plt.title(
-    f"Répartition horaire des validations\n"
-    f"Ligne '{ligne}' – jour-type {jour_type}\n"
-    f"(somme sur la journée ≈ {total_ligne_jour:.1f} %)"
+    f"Répartition horaire des validations (réseau de surface bus/tram IDFM)\n"
+    f"Ligne : {ligne}\n"
+    f"Type de jour : {jour_type}"
 )
-
 plt.tight_layout()
 plt.show()
+
+df_mean = (
+    df.groupby(["cat_jour", "tranche_horaire", "heure_debut"])["pourcentage_validations"]
+      .mean()
+      .reset_index()
+)
+
+df_mean = df_mean.sort_values("heure_debut")
+
+plt.figure(figsize=(10, 5))
+sns.lineplot(
+    data=df_mean,
+    x="tranche_horaire",
+    y="pourcentage_validations",
+    hue="cat_jour",
+    marker="o"
+)
+plt.xticks(rotation=45)
+plt.ylabel("Validations journalières (%)")
+plt.title("Profils horaires moyens par jour-type")
+plt.tight_layout()
+plt.show()
+
+# Nettoyage : suppression des lignes avec pourcentage manquant ou négatif
+df_clean = df.dropna(subset=["pourcentage_validations"])
+df_clean = df_clean[df_clean["pourcentage_validations"] >= 0]
+
+print("\nLignes avant nettoyage :", len(df))
+print("Lignes après nettoyage :", len(df_clean))
+print("\nNaN restants dans pourcentage_validations :", df_clean["pourcentage_validations"].isna().sum())
+print("Valeurs négatives dans pourcentage_validations :", (df_clean["pourcentage_validations"] < 0).sum())
+
+# On ne garde que les colonnes utiles pour la suite (profil + modèle)
+df_clean = df_clean[[
+    "code_ligne",
+    "libelle_ligne",
+    "cat_jour",
+    "tranche_horaire",
+    "heure_debut",
+    "pourcentage_validations"
+]]
+
+# Dataset nettoyé global
+df_clean.to_csv("data/profils_horaires_clean.csv", index=False)
+print("\nDataset nettoyé sauvegardé dans data/profils_horaires_clean.csv")
+
+# Dataset d'entrée pour le modèle (Personne 2)
+model_input = df_clean.copy()
+model_input.to_csv("data/model_input_validations.csv", index=False)
+print("Dataset d'entrée modèle sauvegardé dans data/model_input_validations.csv")
+
+
+
+# Différence entre les deux :
+
+# Premier graphique
+# Filtre sur une seule ligne (libelle_ligne choisi) et un seul type de jour (cat_jour).
+# Affiche le profil horaire de cette ligne uniquement.
+
+
+
+
+# Deuxième graphique
+# Utilise toutes les lignes de ta base.
+# Pour chaque type de jour et chaque tranche horaire, calcule la moyenne de pourcentage_validations sur toutes ces lignes.
+# Résultat : un profil horaire moyen du réseau de surface (bus/tram) par type de jour, toujours basé sur ton CSV.
+
+
+
+# profil horaire d’une ligne pour un type de jour,
+
+
+
+# profils horaires moyens par type de jour.
