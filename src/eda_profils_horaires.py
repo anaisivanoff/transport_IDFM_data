@@ -3,7 +3,6 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 
 plt.style.use("seaborn-v0_8")
-
 path = "data/validation-reseau-surface-profils-horaires-par-jour-type-1er-trimestre (1).csv"
 print("Chemin utilisé :", path)
 
@@ -51,5 +50,6 @@ plt.title(
     f"Ligne '{ligne}' – jour-type {jour_type}\n"
     f"(somme sur la journée ≈ {total_ligne_jour:.1f} %)"
 )
+
 plt.tight_layout()
 plt.show()
