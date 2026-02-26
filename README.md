@@ -45,3 +45,18 @@ Profils horaires moyens par jour/type :
 → comparaison de la forme de la journée entre jours ouvrés, samedis, vacances, etc.
 
 Ces graphiques mettent en évidence les heures de pointe et la différence de comportement selon le type de jour, base pour la suite du modèle de prédiction d’affluence.
+
+
+
+Périmètre des données de validation (réseau de surface) :
+
+Le jeu de données utilisé est **« Validations sur le réseau de surface : profils horaires par jour-type » publié par Île-de-France Mobilités. 
+Il porte sur le réseau de surface, c’est-à-dire principalement les lignes de bus (et certains trams / cars), et non sur le métro. 
+
+Chaque enregistrement décrit une combinaison :
+- une ligne de transport de surface, par exemple « Poissy (Gare Nord) – Triel-sur-Seine », « Express A14 Mureaux », etc...
+- une tranche horaire : par exemple 6H-7H, 7H-8H etc...
+- un pourcentage de validations : part des validations de la journée de cette ligne et de ce type de jour qui a lieu dans cette tranche horaire.
+
+Pour une ligne donnée et un type de jour donné, la somme des pourcentage_validations sur toutes les tranches horaires de la journée est proche de 100 %. 
+Le fichier fournit donc un profil horaire d’affluence pour chaque ligne de bus/tram et chaque type de jour (semaine, samedi, vacances, dimanche/jours fériés).
