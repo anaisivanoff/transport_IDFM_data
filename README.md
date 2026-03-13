@@ -1,76 +1,205 @@
-Données utilisées
-Source : jeu de données « validations sur le réseau de surface – profils horaires par jour-type » (bus/tram IDFM).
+Projet : Analyse et prédiction des validations sur le réseau de surface IDFM
+1. Présentation du projet
+Ce projet a pour objectif de analyser les profils horaires de validations sur le réseau de surface (bus / tram) d’Île-de-France Mobilités et de proposer un modèle de prédiction des validations selon la ligne, le type de jour et la tranche horaire.
 
-Chaque ligne = une combinaison :
+Le projet est découpé en trois parties :
 
-- ligne de transport
-- type de jour (CAT_JOUR : JOHV, JOVS, SAHV, SAVS…)
+1 : nettoyage des données, préparation du dataset et EDA (visualisations).
 
-OHV : Jour Ouvré Hors Vacances Scolaires
-→ Lundi à vendredi, hors vacances scolaires.
+2 : modélisation (prédiction des pourcentages de validations).
 
-JOVS : Jour Ouvré en Vacances Scolaires
-→ Lundi à vendredi, pendant les vacances scolaires.
+3 : interface web pour visualiser les résultats.
 
-SAHV : Samedi Hors Vacances Scolaires
-→ Samedi en période normale.
+2. Données utilisées
+2.1 Source
+Les données proviennent du portail open data d’Île-de-France Mobilités (profils horaires de validations sur le réseau de surface, par ligne, type de jour et tranche horaire).
 
-SAVS : Samedi en Vacances Scolaires
-→ Samedi en période de vacances.
+Fichier brut utilisé (dossier data/) :
 
-DIJFP : Dimanche, Jour Férié et Ponts
-→ Dimanches, jours fériés et jours de pont.
-- tranche horaire (TRNC_HORR_60 : 6H-7H, 7H-8H, …)
-- Pourcentage_validations
+validation-reseau-surface-profils-horaires-par-jour-type-1er-trimestre (1).csv
 
-Signification de pourcentage_validations
-Pour une ligne donnée et un jour/type donné :
+2.2 Schéma du fichier brut
+Colonnes principales :
 
-- On considère toutes les validations de la journée = 100%.
-- pourcentage_validations = part de ces validations qui ont lieu dans une tranche horaire.
+CODE_STIF_TRNS : code réseau
 
-Si on additionne les pourcentages de toutes les tranches horaires de la journée pour cette ligne/jour/type, on obtient ≈ 100%.
+CODE_STIF_RES : code de la ressource
 
-Conséquence :
+CODE_STIF_LIGNE : code de ligne
 
-- une seule tranche horaire représente rarement plus de 5–10% de la journée,
-- les heures de pointe ont les valeurs les plus élevées (par exemple 7–8%),
-- les heures creuses ont des valeurs faibles (1–3%).
+LIBELLE_LIGNE : libellé de la ligne (origine – destination)
 
-Ce que montrent nos graphiques EDA
-Profil horaire d’une ligne :
-→ distribution des validations journalières (%) sur les tranches horaires pour une ligne et un jour/type.
+ID_GROUPOFLIGNE : identifiant de groupe de lignes
 
-Profils horaires moyens par jour/type :
-→ comparaison de la forme de la journée entre jours ouvrés, samedis, vacances, etc.
+CAT_JOUR : type de jour (par ex. DIJFP, JOHV, JOVS, SAHV, SAVS)
 
-Ces graphiques mettent en évidence les heures de pointe et la différence de comportement selon le type de jour, base pour la suite du modèle de prédiction d’affluence.
+TRNC_HORR_60 : tranche horaire de 1h (ex. 7H-8H)
+
+Pourcentage_validations : pourcentage de validations dans cette tranche horaire, rapporté au total journé de la ligne pour ce type de jour.
+
+3. Préparation des données (Personne 1)
+3.1 Nettoyage et renommage
+Le script principal d’EDA et de préparation se trouve dans :
+
+text
+src/eda_profils_horaires.py
+Opérations réalisées :
+
+Lecture du CSV brut avec pandas.
+
+Renommage des colonnes pour obtenir des noms plus lisibles :
+
+CODE_STIF_LIGNE → code_ligne
+
+LIBELLE_LIGNE → libelle_ligne
+
+CAT_JOUR → cat_jour
+
+TRNC_HORR_60 → tranche_horaire
+
+Pourcentage_validations → pourcentage_validations
+
+Conversion de pourcentage_validations en numérique (avec gestion des erreurs).
+
+Création d’une colonne heure_debut en extrayant l’heure de début depuis tranche_horaire (ex. 7H-8H → 7).
+
+Filtrage effectué :
+
+suppression des lignes où pourcentage_validations est manquant,
+
+suppression des lignes avec pourcentage_validations négatif.
+
+3.2 Dataset nettoyé / modèle
+Le dataset final propre est sauvegardé dans :
+
+text
+data/model_input_validations.csv
+Colonnes :
+
+code_ligne
+
+libelle_ligne
+
+cat_jour
+
+tranche_horaire
+
+heure_debut
+
+pourcentage_validations
+
+Ce même fichier est utilisé :
+
+pour les analyses exploratoires (Personne 1),
+
+comme entrée pour le modèle de prédiction (Personne 2).
+
+4. Analyses exploratoires (EDA)
+Les principaux graphiques EDA sont générés dans src/eda_profils_horaires.py avec pandas, seaborn et matplotlib.
+
+Exemples de graphiques réalisés :
+
+Profil horaire d’une ligne donnée pour un type de jour donné (lineplot).
+
+Profils horaires moyens par type de jour sur l’ensemble du réseau (lineplot avec hue="cat_jour").
+
+Graphiques supplémentaires possibles :
+
+heatmaps heure x type de jour,
+
+boxplots des pourcentages par type de jour,
+
+top N lignes en heure de pointe (barplot).
+
+Les graphiques sont affichés dans des fenêtres interactives lorsque le script est exécuté, grâce à matplotlib.pyplot.
+
+. Modélisation :
+Utilise le fichier :
+
+text
+data/model_input_validations.csv
+pour entraîner un modèle de prédiction des pourcentage_validations en fonction de :
+
+code_ligne
+
+cat_jour
+
+tranche_horaire / heure_debut
+
+Les détails de la modélisation (type de modèle, métriques de performance, etc.) sont décrits dans le script de la Personne 2 (par exemple src/modelisation.py, à adapter selon votre repo).
 
 
 
-Périmètre des données de validation (réseau de surface) :
+7. Comment lancer le projet
+7.1 Prérequis
+- Installer Python si ce n'est pas déjà fait 
 
-Le jeu de données utilisé est « Validations sur le réseau de surface : profils horaires par jour-type » publié par Île-de-France Mobilités. 
-Il porte sur le réseau de surface, c’est-à-dire principalement les lignes de bus (et certains trams / cars), et non sur le métro. 
+- Node.js + npm pour le front
 
-Chaque enregistrement décrit une combinaison :
+- Git Bash 
 
-- une ligne de transport de surface, par exemple « Poissy (Gare Nord) – Triel-sur-Seine », « Express A14 Mureaux », etc...
-- une tranche horaire : par exemple 6H-7H, 7H-8H etc...
-- un pourcentage de validations : part des validations de la journée de cette ligne et de ce type de jour qui a lieu dans cette tranche horaire.
+7.2 Cloner le dépôt
+bash
+git clone <URL_DU_REPO>
+cd projet_data_transport
+7.3 Environnement Python et dépendances (backend / EDA)
+Créer et activer l’environnement virtuel :
 
-Pour une ligne donnée et un type de jour donné, la somme des pourcentage_validations sur toutes les tranches horaires de la journée est proche de 100 %. 
-Le fichier fournit donc un profil horaire d’affluence pour chaque ligne de bus/tram et chaque type de jour (semaine, samedi, vacances, dimanche/jours fériés).
+bash
+python -m venv .venv
+source .venv/Scripts/activate    # Git Bash / Windows
+# ou .venv\Scripts\activate      # CMD / PowerShell classique
+Installer les dépendances Python (pandas, seaborn, matplotlib, etc.) :
 
-Le deuxième graphique montre le profil horaire moyen du réseau de surface (bus/tram) par type de jour.
+bash
+pip install -r requirements.txt
+Lancer le script d’EDA et de préparation des données :
 
-Concrètement :
+bash
+python src/eda_profils_horaires.py
+Ce script :
 
-- Pour chaque type de jour (JOHV, JOVS, SAHV, SAVS, DIJFP) et chaque tranche horaire (6H-7H, 7H-8H, etc.), on calcule la moyenne de pourcentage_validations sur toutes les lignes de bus/tram.
+lit le fichier brut dans data/,
 
-- Chaque courbe représente donc une “ligne typique” pour un type de jour donné : elle indique, en moyenne, quelle part des validations journalières (%) tombe dans chaque tranche horaire.
+génère le dataset propre data/model_input_validations.csv,
 
-Ce graphique permet donc :
+affiche les graphiques EDA.
 
-- d’identifier les heures de pointe moyennes du réseau (pics matin et soir) 
-- de comparer la forme de la journée entre jours ouvrés, samedis et dimanches/jours fériés (par exemple pointe plus marquée en semaine, profil plus aplati le weekend).
+7.4 Lancer la partie modèle (graphiques) :
+Depuis la racine du projet (et avec l’environnement virtuel activé) :
+
+bash
+python src/eda_profils_horaires.py
+
+Le script doit :
+
+lire src/eda_profils_horaires.py (entraîner le modèl), éventuellement sauvegarder les prédictions dans un fichier (par ex. data/predictions.csv).
+
+7.5 Lancer le front :
+
+bash
+Installer les dépendances :
+pip install streamlit plotly pandas
+Lancer le serveur : python -m streamlit run app.py
+
+8. Outils utilisés
+Python (traitement des données, EDA, modélisation)
+
+pandas : lecture / nettoyage des CSV, agrégations, manipulation de colonnes.
+
+seaborn : graphiques statistiques (lineplot, boxplot, heatmap…).
+
+matplotlib : affichage des figures.
+
+Git / GitHub : gestion de versions, travail collaboratif
+
+Node.js / npm + framework front (React ou autre) : interface web pour exposer les résultats.
+
+9. Lancer le projet de bout en bout (récap)
+Cloner le repo et créer l’environnement Python.
+
+Lancer src/eda_profils_horaires.py pour générer data/model_input_validations.csv et produire les graphes EDA.
+
+Lancer le script de modélisation (src/modelisation.py) pour entraîner le modèle.
+
+Dans frontend/, lancer npm install puis npm run dev pour démarrer l’interface web.
