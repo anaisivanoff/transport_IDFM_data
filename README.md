@@ -37,7 +37,7 @@ TRNC_HORR_60 : tranche horaire de 1h (ex. 7H-8H)
 
 Pourcentage_validations : pourcentage de validations dans cette tranche horaire, rapporté au total journé de la ligne pour ce type de jour.
 
-3. Préparation des données (Personne 1)
+3. Préparation des données :
 3.1 Nettoyage et renommage
 Le script principal d’EDA et de préparation se trouve dans :
 
@@ -90,9 +90,9 @@ pourcentage_validations
 
 Ce même fichier est utilisé :
 
-pour les analyses exploratoires (Personne 1),
+pour les analyses exploratoires 1 ,
 
-comme entrée pour le modèle de prédiction (Personne 2).
+comme entrée pour le modèle de prédiction 2 ,
 
 4. Analyses exploratoires (EDA)
 Les principaux graphiques EDA sont générés dans src/eda_profils_horaires.py avec pandas, seaborn et matplotlib.
@@ -126,11 +126,11 @@ cat_jour
 
 tranche_horaire / heure_debut
 
-Les détails de la modélisation (type de modèle, métriques de performance, etc.) sont décrits dans le script de la Personne 2 (par exemple src/modelisation.py, à adapter selon votre repo).
+Les détails de la modélisation (type de modèle, métriques de performance, etc.) sont décrits dans le script de la Parie 2 (par exemple src/eda_profils-horaires.py).
 
 
 
-7. Comment lancer le projet
+7. Comment lancer le projet ?
 7.1 Prérequis
 - Installer Python si ce n'est pas déjà fait 
 
