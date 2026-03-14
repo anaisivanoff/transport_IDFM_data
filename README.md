@@ -1,4 +1,5 @@
 Projet : Analyse et prédiction des validations sur le réseau de surface IDFM
+
 1. Présentation du projet
 Ce projet a pour objectif de analyser les profils horaires de validations sur le réseau de surface (bus / tram) d’Île-de-France Mobilités et de proposer un modèle de prédiction des validations selon la ligne, le type de jour et la tranche horaire.
 
