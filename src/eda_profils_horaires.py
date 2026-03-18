@@ -140,7 +140,61 @@ print("Dataset d'entrée modèle sauvegardé dans data/model_input_validations.c
 
 
 # profil horaire d’une ligne pour un type de jour,
-
-
-
 # profils horaires moyens par type de jour.
+
+
+df_pointe = df[(df["cat_jour"] == "JOHV") & (df["tranche_horaire"] == "7H-8H")]
+
+df_top10 = (
+    df_pointe.groupby(["code_ligne", "libelle_ligne"])["pourcentage_validations"]
+    .sum()
+    .reset_index()
+    .sort_values("pourcentage_validations", ascending=False)
+    .head(10)
+)
+
+df_top10["pourcentage_affiche"] = df_top10["pourcentage_validations"].clip(upper=100)
+
+plt.figure(figsize=(10, 6))
+sns.barplot(
+    data=df_top10,
+    x="pourcentage_affiche",
+    y="libelle_ligne",
+    orient="h"
+)
+plt.xlabel("Indicateur de validations (0–100)")
+plt.ylabel("Ligne")
+plt.title("Top 10 lignes en heure de pointe (7H-8H, jours ouvrés JOHV)")
+plt.xlim(0, 100)
+plt.tight_layout()
+plt.show()
+
+
+df_heat = (
+    df.groupby(["cat_jour", "heure_debut"])["pourcentage_validations"]
+      .mean()
+      .reset_index()
+)
+
+df_heat = df_heat.sort_values("heure_debut")
+df_pivot = df_heat.pivot(index="cat_jour", columns="heure_debut", values="pourcentage_validations")
+
+plt.figure(figsize=(14, 4))
+sns.heatmap(
+    df_pivot,
+    cmap="magma",
+    cbar_kws={"label": "Validations journalières moyennes (%)"}
+)
+plt.xlabel("Heure de début de tranche")
+plt.ylabel("Type de jour")
+plt.title("Heatmap des validations moyennes par type de jour et par heure")
+
+heures = df_pivot.columns.tolist()
+plt.xticks(
+    ticks=range(len(heures)),
+    labels=[f"{h:02d}h" for h in heures],
+    rotation=0
+)
+
+plt.tight_layout()
+plt.show()
