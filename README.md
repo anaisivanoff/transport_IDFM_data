@@ -248,9 +248,7 @@ Ce script entraîne les modèles, calcule les métriques et sauvegarde le modèl
 streamlit run app.py
 ```
 
-L’application se lance dans le navigateur (par défaut sur `http://localhost:8501`).
-
----
+L’application se lance dans le navigateur (par défaut sur `http://localhost:8501`)
 
 ## 9. Outils utilisés
 
