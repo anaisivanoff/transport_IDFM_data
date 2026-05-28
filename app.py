@@ -38,7 +38,7 @@ st.title("🚌 Dashboard - Affluence Transports Publics IDFM")
 st.markdown("**Reseau de surface (Bus / Tram) - 1er trimestre**")
 st.markdown("---")
 
-tab1, tab2 = st.tabs(["📊 Analyse", "🤖 Prediction"])
+tab1, tab2, tab3 = st.tabs(["📊 Analyse", "🤖 Prediction", "📈 Performances des modeles"])
 
 with tab1:
     col1, col2, col3, col4 = st.columns(4)
@@ -157,6 +157,104 @@ with tab2:
             if not df_ref.empty:
                 moyenne_reelle = round(df_ref["pourcentage_validations"].mean(), 2)
                 st.info(f"📌 Moyenne reelle observee : **{moyenne_reelle}%**")
+
+with tab3:
+    st.subheader("📈 Comparaison des modeles ML")
+    st.markdown("Voici les performances des differents modeles testes sur les donnees de validation (20% du dataset).")
+
+    st.markdown("---")
+
+    # Tableau des performances
+    df_perf = pd.DataFrame([
+        {
+            "Modele": "📉 Regression lineaire (baseline)",
+            "MAE test": 3.996,
+            "RMSE test": 7.853,
+            "Statut": "Baseline",
+        },
+        {
+            "Modele": "🌳 Arbre de decision (sans optimisation)",
+            "MAE test": 3.783,
+            "RMSE test": 7.988,
+            "Statut": "Ameliore",
+        },
+        {
+            "Modele": "🏆 Arbre de decision (optimise GridSearchCV)",
+            "MAE test": 3.742,
+            "RMSE test": 8.000,
+            "Statut": "Meilleur modele",
+        },
+    ])
+
+    st.dataframe(
+        df_perf,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.markdown("---")
+
+    # Explication des metriques
+    col_m1, col_m2 = st.columns(2)
+    with col_m1:
+        st.info("**MAE (Mean Absolute Error)** : Erreur moyenne entre la valeur predite et la valeur reelle. Plus c'est bas, mieux c'est.")
+    with col_m2:
+        st.info("**RMSE (Root Mean Squared Error)** : Penalise davantage les grandes erreurs. Plus c'est bas, mieux c'est.")
+
+    st.markdown("---")
+
+    # Graphique comparaison MAE
+    st.subheader("📊 Comparaison visuelle des MAE")
+    fig_mae = px.bar(
+        df_perf,
+        x="Modele",
+        y="MAE test",
+        color="Statut",
+        color_discrete_map={
+            "Baseline": "#ff6b6b",
+            "Ameliore": "#ffa500",
+            "Meilleur modele": "#00c6ff",
+        },
+        template="plotly_dark",
+        title="MAE par modele (plus bas = meilleur)",
+        text="MAE test",
+    )
+    fig_mae.update_traces(texttemplate="%{text:.3f}", textposition="outside")
+    fig_mae.update_layout(height=400, showlegend=True)
+    st.plotly_chart(fig_mae, use_container_width=True)
+
+    # Details optimisation
+    st.markdown("---")
+    st.subheader("⚙️ Details de l'optimisation GridSearchCV")
+
+    col_d1, col_d2, col_d3 = st.columns(3)
+    col_d1.metric("Combinaisons testees", "48")
+    col_d2.metric("Folds cross-validation", "5")
+    col_d3.metric("Amelioration MAE", "0.041")
+
+    st.markdown("**Meilleurs parametres trouves :**")
+    df_params = pd.DataFrame([
+        {"Parametre": "max_depth", "Valeur testee": "[5, 10, 15, 20]", "Meilleure valeur": "20"},
+        {"Parametre": "min_samples_leaf", "Valeur testee": "[10, 25, 50, 100]", "Meilleure valeur": "10"},
+        {"Parametre": "min_samples_split", "Valeur testee": "[2, 10, 20]", "Meilleure valeur": "2"},
+    ])
+    st.dataframe(df_params, use_container_width=True, hide_index=True)
+
+    st.markdown("---")
+    st.subheader("🔁 Resultats Cross-Validation (5 folds)")
+    df_cv = pd.DataFrame([
+        {"Fold": "Fold 1", "MAE": 3.862},
+        {"Fold": "Fold 2", "MAE": 4.144},
+        {"Fold": "Fold 3", "MAE": 3.439},
+        {"Fold": "Fold 4", "MAE": 3.778},
+        {"Fold": "Fold 5", "MAE": 3.516},
+    ])
+    fig_cv = px.bar(df_cv, x="Fold", y="MAE", template="plotly_dark", title="MAE par fold (Cross-Validation)", color="MAE", color_continuous_scale="Blues", text="MAE")
+    fig_cv.update_traces(texttemplate="%{text:.3f}", textposition="outside")
+    fig_cv.add_hline(y=3.748, line_dash="dash", line_color="red", annotation_text="Moyenne : 3.748")
+    fig_cv.update_layout(height=380)
+    st.plotly_chart(fig_cv, use_container_width=True)
+    st.success("✅ MAE moyenne cross-validation : 3.748 (+/- 0.253) — modele stable et fiable.")
 
 st.markdown("---")
 st.caption("Projet Data IA - Prediction de l'affluence dans les transports publics | IDFM Bus/Tram")
