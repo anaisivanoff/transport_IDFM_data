@@ -180,8 +180,6 @@ Elle s’articule autour de deux onglets :
   - message interprétable (faible / modérée / forte affluence),
   - comparaison éventuelle avec la moyenne réelle observée pour cette combinaison.
 
----
-
 ## 7. Structure du projet
 
 ```text
