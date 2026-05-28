@@ -70,7 +70,6 @@ plt.title(
 )
 plt.tight_layout()
 plt.show()
-
 df_mean = (
     df.groupby(["cat_jour", "tranche_horaire", "heure_debut"])["pourcentage_validations"]
       .mean()
@@ -92,7 +91,6 @@ plt.ylabel("Validations journalières (%)")
 plt.title("Profils horaires moyens par jour-type")
 plt.tight_layout()
 plt.show()
-
 # Nettoyage : suppression des lignes avec pourcentage manquant ou négatif
 df_clean = df.dropna(subset=["pourcentage_validations"])
 df_clean = df_clean[df_clean["pourcentage_validations"] >= 0]

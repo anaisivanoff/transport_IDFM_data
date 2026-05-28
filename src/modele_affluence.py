@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 
@@ -7,9 +8,9 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.neural_network import MLPRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import joblib
-
 
 # =====================================================
 # 1) Modèle baseline : Régression linéaire
@@ -96,7 +97,6 @@ print(f"RMSE train : {rmse_train_lin:.3f}")
 print(f"MAE test  : {mae_test_lin:.3f}")
 print(f"RMSE test : {rmse_test_lin:.3f}")
 
-
 # =====================================================
 # 2) Modèle non linéaire : Arbre de décision
 # =====================================================
@@ -104,7 +104,7 @@ print(f"RMSE test : {rmse_test_lin:.3f}")
 print("\n\n=== Entraînement du modèle Arbre de décision ===")
 
 tree_model = DecisionTreeRegressor(
-    max_depth=10,       # profondeur limitée pour éviter trop d'overfitting
+    max_depth=10,        # profondeur limitée pour éviter trop d'overfitting
     min_samples_leaf=50,
     random_state=42,
 )
@@ -133,28 +133,68 @@ print(f"RMSE train : {rmse_train_tree:.3f}")
 print(f"MAE test  : {mae_test_tree:.3f}")
 print(f"RMSE test : {rmse_test_tree:.3f}")
 
+# =====================================================
+# 3) Modèle réseau de neurones : MLPRegressor
+# =====================================================
+
+print("\n\n=== Entraînement du modèle Réseau de neurones (MLP) ===")
+
+mlp_model = MLPRegressor(
+    hidden_layer_sizes=(64, 32),
+    activation="relu",
+    solver="adam",
+    learning_rate_init=0.001,
+    max_iter=300,
+    random_state=42,
+)
+
+mlp_pipeline = Pipeline(
+    steps=[
+        ("preprocessor", preprocessor),
+        ("model", mlp_model),
+    ]
+)
+
+mlp_pipeline.fit(X_train, y_train)
+
+y_pred_train_mlp = mlp_pipeline.predict(X_train)
+y_pred_test_mlp = mlp_pipeline.predict(X_test)
+
+mae_train_mlp = mean_absolute_error(y_train, y_pred_train_mlp)
+rmse_train_mlp = np.sqrt(mean_squared_error(y_train, y_pred_train_mlp))
+mae_test_mlp = mean_absolute_error(y_test, y_pred_test_mlp)
+rmse_test_mlp = np.sqrt(mean_squared_error(y_test, y_pred_test_mlp))
+
+r2_train_mlp = r2_score(y_train, y_pred_train_mlp)
+r2_test_mlp = r2_score(y_test, y_pred_test_mlp)
+
+print("\n=== Résultats Réseau de neurones (MLP) ===")
+print(f"MAE train : {mae_train_mlp:.3f}")
+print(f"RMSE train : {rmse_train_mlp:.3f}")
+print(f"R² train  : {r2_train_mlp:.3f}")
+print(f"MAE test  : {mae_test_mlp:.3f}")
+print(f"RMSE test : {rmse_test_mlp:.3f}")
+print(f"R² test   : {r2_test_mlp:.3f}")
 
 # =====================================================
-# 3) Sauvegarde du meilleur modèle + fonction de prédiction
+# 4) Sauvegarde des modèles + fonctions de prédiction
 # =====================================================
 
-# On choisit l'arbre comme modèle final (meilleur MAE test dans ton exécution)
-best_model = tree_pipeline
-
-model_path = "models/modele_affluence_tree.joblib"
-import os
 os.makedirs("models", exist_ok=True)
-joblib.dump(best_model, model_path)
 
-print(f"\nModèle sauvegardé dans : {model_path}")
+joblib.dump(lin_pipeline,  "models/modele_affluence_lin.joblib")
+joblib.dump(tree_pipeline, "models/modele_affluence_tree.joblib")
+joblib.dump(mlp_pipeline,  "models/modele_affluence_mlp.joblib")
 
+print("\nModèles sauvegardés dans le dossier 'models/'")
+
+# On garde l'arbre comme modèle par défaut (comme avant)
+best_model = tree_pipeline
 
 def predire_affluence(code_ligne, libelle_ligne, cat_jour, tranche_horaire, heure_debut):
     """
-    Fonction de prédiction simple pour un seul point.
-    Les paramètres doivent correspondre aux colonnes du CSV.
+    Fonction de prédiction simple pour un seul point (modèle par défaut : arbre).
     """
-    # Création d'un DataFrame avec une seule ligne
     data = {
         "code_ligne": [code_ligne],
         "libelle_ligne": [libelle_ligne],
@@ -162,13 +202,22 @@ def predire_affluence(code_ligne, libelle_ligne, cat_jour, tranche_horaire, heur
         "tranche_horaire": [tranche_horaire],
         "heure_debut": [heure_debut],
     }
-
     df_input = pd.DataFrame(data)
-
-    # Utilisation du même pipeline (préprocessing + modèle)
     prediction = best_model.predict(df_input)[0]
     return prediction
 
+# Variante : prédiction avec le réseau de neurones (MLP)
+def predire_affluence_mlp(code_ligne, libelle_ligne, cat_jour, tranche_horaire, heure_debut):
+    data = {
+        "code_ligne": [code_ligne],
+        "libelle_ligne": [libelle_ligne],
+        "cat_jour": [cat_jour],
+        "tranche_horaire": [tranche_horaire],
+        "heure_debut": [heure_debut],
+    }
+    df_input = pd.DataFrame(data)
+    prediction = mlp_pipeline.predict(df_input)[0]
+    return prediction
 
 # Petit test de la fonction de prédiction avec la première ligne du dataset
 exemple = df.iloc[0]
@@ -182,6 +231,15 @@ y_pred_exemple = predire_affluence(
     heure_debut=exemple["heure_debut"],
 )
 
-print("\n=== Test de la fonction predire_affluence ===")
-print("Valeur réelle  :", y_true)
-print("Valeur prédite :", y_pred_exemple)
+y_pred_exemple_mlp = predire_affluence_mlp(
+    code_ligne=exemple["code_ligne"],
+    libelle_ligne=exemple["libelle_ligne"],
+    cat_jour=exemple["cat_jour"],
+    tranche_horaire=exemple["tranche_horaire"],
+    heure_debut=exemple["heure_debut"],
+)
+
+print("\n=== Test des fonctions de prédiction ===")
+print("Valeur réelle           :", y_true)
+print("Valeur prédite (arbre)  :", y_pred_exemple)
+print("Valeur prédite (MLP NN) :", y_pred_exemple_mlp)
