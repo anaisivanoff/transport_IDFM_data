@@ -1,5 +1,7 @@
 # Projet : Analyse et prédiction des validations sur le réseau de surface IDFM
 
+# Application web Streamlit permettant d’analyser les validations sur le réseau de surface IDFM et de prédire l’affluence selon la ligne, le type de jour et la tranche horaire grâce à un modèle de machine learning.
+
 ## 1. Présentation du projet
 
 Ce projet analyse les profils horaires de validations sur le réseau de surface (bus / tram) d’Île-de-France Mobilités et propose un modèle de prédiction de l’affluence selon la ligne, le type de jour et la tranche horaire.
